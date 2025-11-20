@@ -1,13 +1,25 @@
-import { useQuery } from '@tanstack/react-query'
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import apiClient from '../api/client'
 import { Plus } from 'lucide-react'
+import { WorkflowCard } from '../components/WorkflowCard'
 
 export function Workflows() {
+  const queryClient = useQueryClient()
+  
   const { data: workflows, isLoading } = useQuery({
     queryKey: ['workflows'],
     queryFn: async () => {
       const response = await apiClient.get('/workflows')
       return response.data
+    },
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: async (id: number) => {
+      await apiClient.delete(`/workflows/${id}`)
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['workflows'] })
     },
   })
 
@@ -29,22 +41,23 @@ export function Workflows() {
       ) : workflows && workflows.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {workflows.map((workflow: any) => (
-            <div key={workflow.id} className="bg-white rounded-lg shadow p-6">
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">{workflow.name}</h3>
-              <p className="text-sm text-gray-500 mb-4">{workflow.description || 'No description'}</p>
-              <div className="flex items-center justify-between text-sm">
-                <span className="text-gray-600">Executions: {workflow.execution_count}</span>
-                <span
-                  className={`px-2 py-1 rounded text-xs font-medium ${
-                    workflow.is_active
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-gray-100 text-gray-800'
-                  }`}
-                >
-                  {workflow.is_active ? 'Active' : 'Inactive'}
-                </span>
-              </div>
-            </div>
+            <WorkflowCard
+              key={workflow.id}
+              workflow={{
+                ...workflow,
+                steps_count: workflow.steps?.length || 0,
+                execution_count: workflow.execution_count || 0,
+              }}
+              onExecute={(id) => {
+                // Handle execution
+                console.log('Execute workflow', id)
+              }}
+              onEdit={(id) => {
+                // Handle edit
+                console.log('Edit workflow', id)
+              }}
+              onDelete={(id) => deleteMutation.mutate(id)}
+            />
           ))}
         </div>
       ) : (

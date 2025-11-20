@@ -10,6 +10,7 @@ import { Marketplace } from './pages/Marketplace'
 import { Activity } from './pages/Activity'
 import { AIAssistant } from './pages/AIAssistant'
 import { Login } from './pages/Login'
+import { Register } from './pages/Register'
 import { useAuthStore } from './store/authStore'
 
 function App() {
@@ -19,6 +20,7 @@ function App() {
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
+        <Route path="/register" element={<Register />} />
         <Route
           path="/*"
           element={

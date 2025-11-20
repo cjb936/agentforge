@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, Link } from 'react-router-dom'
 import { useAuthStore } from '../store/authStore'
 import apiClient from '../api/client'
 
@@ -81,9 +81,9 @@ export function Login() {
 
         <p className="mt-6 text-center text-sm text-gray-600">
           Don't have an account?{' '}
-          <a href="#" className="text-primary-600 hover:underline">
+          <Link to="/register" className="text-primary-600 hover:underline">
             Sign up
-          </a>
+          </Link>
         </p>
       </div>
     </div>

@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import apiClient from '../api/client'
-import { Plus, Play, Pause, Trash2 } from 'lucide-react'
+import { Plus } from 'lucide-react'
 import { useState } from 'react'
+import { AgentCard } from '../components/AgentCard'
 
 export function Agents() {
   const [showCreateModal, setShowCreateModal] = useState(false)
@@ -73,81 +74,34 @@ export function Agents() {
 
       {isLoading ? (
         <div className="text-center py-12">Loading...</div>
-      ) : (
+      ) : agents && agents.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {agents?.map((agent: any) => (
-            <div key={agent.id} className="bg-white rounded-lg shadow p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div>
-                  <h3 className="text-lg font-semibold text-gray-900">{agent.name}</h3>
-                  <p className="text-sm text-gray-500 mt-1">{agent.description || 'No description'}</p>
-                </div>
-                <span
-                  className={`px-2 py-1 rounded text-xs font-medium ${
-                    agent.is_active
-                      ? 'bg-green-100 text-green-800'
-                      : 'bg-gray-100 text-gray-800'
-                  }`}
-                >
-                  {agent.is_active ? 'Active' : 'Inactive'}
-                </span>
-              </div>
-
-              <div className="space-y-2 mb-4">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Model:</span>
-                  <span className="font-medium">{agent.model}</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Executions:</span>
-                  <span className="font-medium">{agent.execution_count}</span>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-gray-600">Success Rate:</span>
-                  <span className="font-medium">
-                    {agent.execution_count > 0
-                      ? Math.round((agent.success_count / agent.execution_count) * 100)
-                      : 0}
-                    %
-                  </span>
-                </div>
-              </div>
-
-              <div className="flex items-center space-x-2 pt-4 border-t border-gray-200">
-                <button
-                  onClick={() =>
-                    toggleActiveMutation.mutate({
-                      id: agent.id,
-                      is_active: !agent.is_active,
-                    })
-                  }
-                  className={`flex-1 flex items-center justify-center px-3 py-2 rounded text-sm font-medium ${
-                    agent.is_active
-                      ? 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                      : 'bg-primary-100 text-primary-700 hover:bg-primary-200'
-                  }`}
-                >
-                  {agent.is_active ? (
-                    <>
-                      <Pause className="w-4 h-4 mr-1" />
-                      Pause
-                    </>
-                  ) : (
-                    <>
-                      <Play className="w-4 h-4 mr-1" />
-                      Activate
-                    </>
-                  )}
-                </button>
-                <button
-                  onClick={() => deleteMutation.mutate(agent.id)}
-                  className="px-3 py-2 bg-red-100 text-red-700 rounded hover:bg-red-200"
-                >
-                  <Trash2 className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
+          {agents.map((agent: any) => (
+            <AgentCard
+              key={agent.id}
+              agent={{
+                ...agent,
+                execution_count: agent.execution_count || 0,
+                success_rate:
+                  agent.execution_count > 0
+                    ? Math.round((agent.success_count / agent.execution_count) * 100)
+                    : undefined,
+              }}
+              onExecute={(id) => {
+                // Handle execution
+                console.log('Execute agent', id)
+              }}
+              onEdit={(id) => {
+                // Handle edit
+                console.log('Edit agent', id)
+              }}
+              onDelete={(id) => deleteMutation.mutate(id)}
+            />
           ))}
+        </div>
+      ) : (
+        <div className="text-center py-12 text-gray-500">
+          No agents yet. Create your first agent!
         </div>
       )}
 
