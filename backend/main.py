@@ -10,7 +10,7 @@ from contextlib import asynccontextmanager
 import structlog
 from typing import Optional
 
-from api.routes import agents, workflows, integrations, auth, analytics, scheduler, templates, webhooks, organizations, apikeys, export_import, versions, advanced_analytics, realtime, notifications, marketplace, billing, collaboration, optimization, health, search, audit, backups, activity, insights, testing, usage, settings, ai_assistant, automation, experiments, oauth, monitoring, data_pipeline, ai_models, embeddings, vector_store, rag, agent_chains, streaming
+from api.routes import agents, workflows, integrations, auth, analytics, scheduler, templates, webhooks, organizations, apikeys, export_import, versions, advanced_analytics, realtime, notifications, marketplace, billing, collaboration, optimization, health, search, audit, backups, activity, insights, testing, usage, settings, ai_assistant, automation, experiments, oauth, monitoring, data_pipeline, ai_models, embeddings, vector_store, rag, agent_chains, streaming, batch
 from core.database import init_db
 from core.config import settings
 from core.monitoring import setup_monitoring
@@ -141,6 +141,7 @@ app.include_router(rag.router, prefix="/api/v1/rag", tags=["RAG"])
 app.include_router(agent_chains.router, prefix="/api/v1/agent-chains", tags=["Agent Chains"])
 app.include_router(streaming.router, prefix="/api/v1/streaming", tags=["Streaming"])
 app.include_router(vector_store.router, prefix="/api/v1/vector-store", tags=["Vector Store"])
+app.include_router(batch.router, prefix="/api/v1", tags=["Batch Operations"])
 
 
 @app.get("/")

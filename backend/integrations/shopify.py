@@ -24,6 +24,12 @@ class ShopifyIntegration(BaseIntegration):
             return await self._get_orders(params)
         elif action == "get_customers":
             return await self._get_customers(params)
+        elif action == "update_product":
+            return await self._update_product(params)
+        elif action == "create_order":
+            return await self._create_order(params)
+        elif action == "get_inventory":
+            return await self._get_inventory(params)
         else:
             raise ValueError(f"Unknown Shopify action: {action}")
     
@@ -155,6 +161,105 @@ class ShopifyIntegration(BaseIntegration):
                 "error": str(e)
             }
     
+    async def _update_product(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Update a Shopify product"""
+        try:
+            shop_domain = params.get("shop_domain")
+            access_token = params.get("access_token")
+            product_id = params.get("product_id")
+            product_data = params.get("product_data", {})
+            
+            async with httpx.AsyncClient() as client:
+                response = await client.put(
+                    f"https://{shop_domain}/admin/api/2024-01/products/{product_id}.json",
+                    headers={
+                        "X-Shopify-Access-Token": access_token,
+                        "Content-Type": "application/json"
+                    },
+                    json={"product": product_data},
+                    timeout=30.0
+                )
+                response.raise_for_status()
+                result = response.json()
+            
+            return {
+                "success": True,
+                "product": result.get("product", {})
+            }
+        except Exception as e:
+            logger.error("shopify_update_product_failed", error=str(e))
+            return {
+                "success": False,
+                "error": str(e)
+            }
+    
+    async def _create_order(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Create a Shopify order"""
+        try:
+            shop_domain = params.get("shop_domain")
+            access_token = params.get("access_token")
+            order_data = params.get("order_data", {})
+            
+            async with httpx.AsyncClient() as client:
+                response = await client.post(
+                    f"https://{shop_domain}/admin/api/2024-01/orders.json",
+                    headers={
+                        "X-Shopify-Access-Token": access_token,
+                        "Content-Type": "application/json"
+                    },
+                    json={"order": order_data},
+                    timeout=30.0
+                )
+                response.raise_for_status()
+                result = response.json()
+            
+            return {
+                "success": True,
+                "order": result.get("order", {})
+            }
+        except Exception as e:
+            logger.error("shopify_create_order_failed", error=str(e))
+            return {
+                "success": False,
+                "error": str(e)
+            }
+    
+    async def _get_inventory(self, params: Dict[str, Any]) -> Dict[str, Any]:
+        """Get inventory levels"""
+        try:
+            shop_domain = params.get("shop_domain")
+            access_token = params.get("access_token")
+            location_id = params.get("location_id")
+            
+            async with httpx.AsyncClient() as client:
+                url = f"https://{shop_domain}/admin/api/2024-01/inventory_levels.json"
+                params_dict = {}
+                if location_id:
+                    params_dict["location_ids"] = location_id
+                
+                response = await client.get(
+                    url,
+                    headers={
+                        "X-Shopify-Access-Token": access_token
+                    },
+                    params=params_dict,
+                    timeout=30.0
+                )
+                response.raise_for_status()
+                result = response.json()
+            
+            return {
+                "success": True,
+                "inventory_levels": result.get("inventory_levels", []),
+                "count": len(result.get("inventory_levels", []))
+            }
+        except Exception as e:
+            logger.error("shopify_get_inventory_failed", error=str(e))
+            return {
+                "success": False,
+                "error": str(e)
+            }
+    
     def get_available_actions(self) -> list:
         """Get available Shopify actions"""
         return [
@@ -197,6 +302,37 @@ class ShopifyIntegration(BaseIntegration):
                     "shop_domain": "string",
                     "access_token": "string",
                     "limit": "number (optional)"
+                }
+            },
+            {
+                "id": "update_product",
+                "name": "Update Product",
+                "description": "Update a Shopify product",
+                "params": {
+                    "shop_domain": "string",
+                    "access_token": "string",
+                    "product_id": "string",
+                    "product_data": "object (product information)"
+                }
+            },
+            {
+                "id": "create_order",
+                "name": "Create Order",
+                "description": "Create a new Shopify order",
+                "params": {
+                    "shop_domain": "string",
+                    "access_token": "string",
+                    "order_data": "object (order information)"
+                }
+            },
+            {
+                "id": "get_inventory",
+                "name": "Get Inventory",
+                "description": "Get inventory levels",
+                "params": {
+                    "shop_domain": "string",
+                    "access_token": "string",
+                    "location_id": "string (optional)"
                 }
             }
         ]
